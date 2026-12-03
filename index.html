@@ -60,13 +60,18 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 .cf [data-dash-source-state=empty]{color:transparent}
 .cf [data-dash-source-state=refreshing]{opacity:.5;transition:opacity 240ms cubic-bezier(0.25,1,0.5,1)}
 .cf .seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;margin:0 0 var(--cds-gap-sm)}.cf .seg button{font:inherit;font-size:var(--cds-font-size-caption);padding:.35rem .7rem;border:0;background:var(--color-panel);color:var(--color-fg);cursor:pointer}.cf .seg button{font-weight:600}.cf .seg button[aria-pressed=true]{background:var(--accent);color:var(--color-panel)}
+.cf .brand{display:flex;align-items:center;gap:.8rem;margin:0 0 var(--cds-gap-xs)}.cf .brand img{width:64px;height:auto;background:#fff;border-radius:50%;padding:3px;flex:none}.cf .brand .eyebrow{margin:0}
+.cf .ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);align-items:center;margin:0 0 var(--cds-gap-sm)}.cf .ctl .seg{margin:0}.cf .ctl .cap{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted)}
+.cf #map path.hx{transition:opacity 180ms cubic-bezier(.25,1,.5,1)}.cf #map path.hx:hover{stroke:var(--color-fg);stroke-width:1.2;opacity:1}
+@media (prefers-reduced-motion:reduce){.cf #map path.hx{transition:none}}
+@media (max-width:640px){.cf .seg{flex-wrap:wrap}.cf .seg button{flex:1 1 auto}}
 .cf .caveat{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
 .cf .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:860px){.cf .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.cf .kpis{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<p class="eyebrow">Center for Research on Sustainable Forests, University of Maine</p>
+<div class="brand"><img src="crsf-logo.png" width="64" height="65" alt="Center for Research on Sustainable Forests logo"><p class="eyebrow">Center for Research on Sustainable Forests, University of Maine</p></div>
 <h1>Crowded forests are damaged more often</h1>
 <p class="lede" id="takeaway" data-source="natl" data-field="damage_rate_pct">&nbsp;</p>
 <p class="sub">Companion to <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article in The Conversation</a>. <b>Crowding</b> is how full a forest is: the trees on a plot as a share of the most its site can support. Updated November 12, 2026, with yearly risk and carbon estimates and draft growth results.</p>
@@ -86,11 +91,11 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 </div>
 
 <div class="card rel" id="map-card" data-source="states" style="margin-bottom:var(--cds-gap-md)">
-  <div class="seg" role="group" aria-label="Map view"><button type="button" data-view="diff" aria-pressed="true">Extra damage when crowded</button><button type="button" data-view="share" aria-pressed="false">How crowded each state is</button><button type="button" data-view="risk" aria-pressed="false">Yearly chance of damage</button><button type="button" data-view="hex" aria-pressed="false">Growth leveling point</button></div>
+  <div class="ctl"><span class="cap">Map scale</span><div class="seg" id="scale-seg" role="group" aria-label="Map scale"><button type="button" data-scale="hex12" aria-pressed="true">12 km hexagons</button><button type="button" data-scale="state" aria-pressed="false">States</button></div><span class="cap" id="unc-cap">Show</span><div class="seg" id="unc-seg" role="group" aria-label="Estimate or uncertainty"><button type="button" data-unc="est" aria-pressed="true">Estimate</button><button type="button" data-unc="width" aria-pressed="false">How uncertain</button></div></div><div class="seg" role="group" aria-label="Map view"><button type="button" data-view="diff" aria-pressed="true">Extra damage when crowded</button><button type="button" data-view="share" aria-pressed="false">How crowded</button><button type="button" data-view="risk" aria-pressed="false">Yearly chance of damage</button><button type="button" data-view="carbon" aria-pressed="false">Carbon moved to dead trees</button><button type="button" data-view="hex" aria-pressed="false">Growth leveling point</button></div>
   <h2 id="map-title">Where crowded forests were damaged more often</h2>
   <p class="note" id="map-note"></p>
   <div id="map" style="width:100%"></div>
-  <div id="map-legend" style="display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin-top:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)"></div>
+  <div id="map-legend" style="display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin-top:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)"></div><p class="note" id="hex-readout" aria-live="polite" style="margin:var(--cds-gap-sm) 0 0;min-height:2.6em"></p>
   <div class="tip" id="map-tip"></div>
 </div>
 
@@ -188,7 +193,11 @@ const CF_STATES={"type":"FeatureCollection","features":[{"type":"Feature","prope
 const sel=document.getElementById('cf-state');
 let sortKey='diff_points', sortDir=-1, chosen=null;
 let mapView='diff';
-document.querySelectorAll('#map-card .seg button').forEach(b=>b.addEventListener('click',()=>{mapView=b.dataset.view;document.querySelectorAll('#map-card .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
+document.querySelectorAll('#map-card .seg button[data-view]').forEach(b=>b.addEventListener('click',()=>{mapView=b.dataset.view;document.querySelectorAll('#map-card .seg button[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
+let mapScale='hex12',mapUnc='est',HEX=null,pinned=null;
+document.querySelectorAll('#scale-seg button').forEach(b=>b.addEventListener('click',()=>{mapScale=b.dataset.scale;document.querySelectorAll('#scale-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
+document.querySelectorAll('#unc-seg button').forEach(b=>b.addEventListener('click',()=>{mapUnc=b.dataset.unc;document.querySelectorAll('#unc-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
+fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{const c={};j.cols.forEach((n,i)=>c[n]=i);HEX={c,states:j.states,regions:j.regions,rows:j.rows};draw();}).catch(()=>{HEX=false;mapScale='state';document.querySelectorAll('#scale-seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.scale==='state'?'true':'false'));draw();});
 const RES={'higher in crowded':'More damage when crowded','lower in crowded':'Less damage when crowded','no clear difference':'No clear difference','too few plots':'Not enough plots to tell'};
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0);
 const rng=r=>`${sgn(r.diff_points)} points (likely range ${fR(r.diff_lo_points)} to ${fR(r.diff_hi_points)})`;
@@ -254,6 +263,53 @@ function draw(){
     msvg.append('g').selectAll('text').data(CF_STATES.features.filter(f=>mapView!=='hex'&&path.area(f)>MW*MH*0.004)).join('text').attr('transform',f=>`translate(${path.centroid(f)})`).attr('text-anchor','middle').attr('dy','0.35em').style('font-size',MW<520?'9px':'12px').style('font-weight','700').style('pointer-events','none').attr('fill',f=>{const r=byAbb.get(f.properties.abb);if(!r)return 'var(--color-fg)';if(mapView==='risk')return r.risk_pct>=4?'#fff':'#1a1a1a';if(mapView==='share')return r.plots_crowded_pct>=45?'#fff':'#1a1a1a';return (r.signal==='higher in crowded'&&r.diff_points>=15)||r.signal==='lower in crowded'?'#fff':(r.signal==='higher in crowded'||r.signal==='too few plots')?'#1a1a1a':'var(--color-fg)';}).text(f=>{const r=byAbb.get(f.properties.abb);if(!r)return f.properties.abb;if(mapView==='risk')return `${f.properties.abb} ${r.risk_pct.toFixed(1)}%`;if(mapView==='share')return `${f.properties.abb} ${r.plots_crowded_pct.toFixed(0)}%`;return r.signal==='higher in crowded'?`${f.properties.abb} +${r.diff_points.toFixed(0)}`:f.properties.abb;});
     const lg=document.getElementById('map-legend');const sw=(c,t)=>{const d=document.createElement('span');d.innerHTML=`<span style="display:inline-block;width:.9rem;height:.9rem;background:${c};border-radius:2px;vertical-align:-.1rem;margin-right:.3rem;border:1px solid var(--color-border-line)"></span>${t}`;return d;};
     lg.replaceChildren(...(mapView==='hex'?[...hc.map((c,i)=>sw(c,hl[i])),sw('var(--cds-chart-muted)','Fewer than 20 plots')]:mapView==='risk'?rc.map((c,i)=>sw(c,rl[i])):mapView==='share'?sc.map((c,i)=>sw(c,sl[i])):[...cols.map((c,i)=>sw(c,'+'+labs[i]+' points')),sw('var(--cds-chart-muted)','No clear difference'),sw(LOW,'Less damage when crowded'),sw(FEW,'Not enough plots to tell')]));
+    {const ro=document.getElementById('hex-readout');if(ro&&!(mapScale==='hex12'&&HEX))ro.textContent='';}
+    if(mapScale==='hex12'&&HEX){
+      msvg.selectAll('*').remove();
+      const cI=HEX.c,Rh=120,HWh=Rh*Math.sqrt(3)/2,fm=d3.format(',.0f'),f1=d3.format('.1f'),f2=d3.format('.2f'),f3=d3.format('.3f');
+      const hexPath=d=>{const cx=207.846*(d[cI.q]+d[cI.r]/2),cy=180*d[cI.r];return 'M'+[[cx,cy+Rh],[cx+HWh,cy+Rh/2],[cx+HWh,cy-Rh/2],[cx,cy-Rh],[cx-HWh,cy-Rh/2],[cx-HWh,cy+Rh/2]].map(pt=>P(pt).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';};
+      const bin=(v,b)=>{for(let i=0;i<b.length-1;i++)if(v<b[i+1])return i;return b.length-2;};
+      const SEQ={
+        share:{cols:['#e5f5e0','#a1d99b','#74c476','#31a354','#006d2c'],b:[0,.40,.50,.55,.60,9],lab:['under 40% full','40 to 50%','50 to 55%','55 to 60%','60% or more'],val:d=>d[cI.rd]/1000,lo:d=>d[cI.rd_lo]/1000,hi:d=>d[cI.rd_hi]/1000},
+        risk:{cols:['#deebf7','#9ecae1','#6baed6','#3182bd','#08519c'],b:[0,2,3,4,5,99],lab:['under 2%','2 to 3%','3 to 4%','4 to 5%','5% or more'],val:d=>d[cI.p]/1000,lo:d=>d[cI.p_lo]/1000,hi:d=>d[cI.p_hi]/1000},
+        carbon:{cols:['#f2f0f7','#cbc9e2','#9e9ac8','#756bb1','#54278f'],b:[-9,.05,.10,.15,.25,99],lab:['under 0.05','0.05 to 0.10','0.10 to 0.15','0.15 to 0.25','0.25 or more'],val:d=>d[cI.tr]/1e4,lo:d=>d[cI.tr_lo]/1e4,hi:d=>d[cI.tr_hi]/1e4},
+        diff:{cols:['#FFBFE5','#FF8888','#FF5959','#EE3F3F','#D60C00'],b:[0,.25,.5,1,1.5,99],lab:['+0 to 0.25 points','+0.25 to 0.5','+0.5 to 1','+1 to 1.5','+1.5 or more'],val:d=>d[cI.dp]/1000,lo:d=>d[cI.dp_lo]/1000,hi:d=>d[cI.dp_hi]/1000},
+        hex:{cols:['#2600D1','#8787FF','#D4D4FF','#FFBFE5','#FF8888','#FF5959','#EE3F3F','#D60C00'],b:[-9,-.10,-.05,0,.05,.10,.15,.20,9],lab:['10 or more points below','5 to 10 below','0 to 5 below','0 to 5 above','5 to 10 above','10 to 15 above','15 to 20 above','20 or more above'],val:d=>d[cI.lev]/1000,lo:d=>d[cI.lev_lo]/1000,hi:d=>d[cI.lev_hi]/1000}};
+      const V=SEQ[mapView],rowsH=HEX.rows;
+      const UNC=['#eef2f5','#c3d1da','#8fa9b8','#567b8f','#24424f'];
+      let ub=null;
+      if(mapUnc==='width'){const w=rowsH.map(d=>V.hi(d)-V.lo(d)).sort((a,b)=>a-b);ub=[0,.2,.4,.6,.8].map(q=>w[Math.floor(q*(w.length-1))]).concat([1e9]);}
+      const fillH=d=>{if(mapUnc==='width')return UNC[bin(V.hi(d)-V.lo(d),ub)];const v=V.val(d);if(mapView==='diff'){if(d[cI.dp_lo]<=0)return d[cI.dp_hi]<0?'#4500AC':'#D4D4FF';return V.cols[bin(v,V.b)];}return V.cols[bin(v,V.b)];};
+      const opH=d=>d[cI.pix_ha]<1870?0.35:d[cI.ring]>=2?0.6:1;
+      const t=document.getElementById('map-title'),nt=document.getElementById('map-note'),pctF=v=>f1(v)+'%';
+      const FT={share:'How full each 12 km hexagon of forest is',risk:'Where the yearly chance of forest damage is highest',carbon:'Where the most carbon moves from live to dead trees',diff:'Where the model says crowding adds the most damage',hex:'Where forests are fuller than the growth leveling point'};
+      t.textContent=mapUnc==='width'?'How uncertain the map is: '+FT[mapView].charAt(0).toLowerCase()+FT[mapView].slice(1):FT[mapView];
+      const BASE=' 12 km hexagons (21 km across, 374 square kilometers), 2024, modeled from the plots in and near each hexagon. Faded ones borrow plots from two or more hexagons away (roughly 40 to 80 km) and very faint ones are under 5% forest. Draft study, not peer reviewed. Hover or tap for the numbers.';
+      const N={share:'Mean relative density: the stand density index of live trees as a share of the most the site can support.',risk:'Modeled yearly chance that a plot has any natural disturbance, from the annual risk model with each hexagon\'s forest type, stand age, ecological section and density.',carbon:'Expected carbon moved from live to dead trees, in metric tons of carbon per forest hectare per year. The hexagons add to about 40 million metric tons, close to the 39.5 million national total.',diff:'Yearly chance of damage at 60% full minus at 30% full, in percentage points, with everything else held at what each hexagon has. Lavender hexagons have a 95% range that includes zero: in the East this model finds no clear yearly difference between crowded and open forest. That does not mean crowding is harmless: the model adjusts for forest type, age and location, while the States view shows raw gaps in many eastern states. East and West use separate models, so the sharp line at the Plains is a model switch, not a measured boundary. Pink to red is clear extra damage, found in the West and largest where the baseline chance is already high.',hex:'Mean density minus the regional growth leveling point (North 48.5, Central 40, Southeast 38.5, West 40.5% full); pale lavender and pink are within 5 points, which is within error. This covers all forest by the density map, not the unharvested plots of the state view, so it reads higher: 94% of forest area is above its leveling point (86% by more than 5 points) and 2% is more than 5 below; for 18% the 95% range includes zero. Above the leveling point does not mean overstocked or in need of thinning: it marks where extra density stops adding growth. The leveling point is uncertain in the West.'};
+      nt.textContent=(mapUnc==='width'?'Darker means a wider 95% range (quintile breaks). The range comes from model coefficients and the map\'s density estimate, not from sampling of nearby plots, and it is wider in absolute terms where the estimate itself is larger.':N[mapView])+BASE;
+      const mt2=document.getElementById('map-tip');
+      const stN=d=>HEX.states[d[cI.st]];
+      const tip=d=>{const rg=(a,b,f)=>`95% range ${f(a)} to ${f(b)}`;const who=`${stN(d)}. Based on ${d[cI.donors]} plots${d[cI.ring]?` from hexagons up to ${d[cI.ring]} ring${d[cI.ring]>1?'s':''} away`:' in the hexagon'}.`;
+        if(mapView==='share')return `${f1(V.val(d)*100)}% full (${rg(V.lo(d)*100,V.hi(d)*100,v=>f1(v)+'%')}). ${who}`;
+        if(mapView==='risk')return `${f2(V.val(d))}% yearly chance of damage (${rg(V.lo(d),V.hi(d),v=>f2(v)+'%')}). ${who}`;
+        if(mapView==='carbon')return `${f3(V.val(d))} metric tons of carbon per hectare per year (${rg(V.lo(d),V.hi(d),f3)}). ${who}`;
+        if(mapView==='diff'){const v=V.val(d);return `Crowded forest ${v>=0?'+':'-'}${f2(Math.abs(v))} points vs open (${rg(V.lo(d),V.hi(d),x=>(x>=0?'+':'-')+f2(Math.abs(x)))}). ${who}`;}
+        const v=V.val(d)*100;return `${f1(Math.abs(v))} points ${v>=0?'above':'below'} the ${HEX.regions[d[cI.reg]]} leveling point (${rg(V.lo(d)*100,V.hi(d)*100,x=>(x>=0?'+':'-')+f1(Math.abs(x)))}). ${who}`;};
+      msvg.attr('aria-label','Map of 12 km hexagons of lower 48 forest; the state selector gives the same numbers by state: '+t.textContent);
+      {const ro=document.getElementById('hex-readout');ro.textContent=pinned?'Selected hexagon: '+tip(pinned):'Tap or click a hexagon to pin its numbers here.';}
+      msvg.append('g').selectAll('path').data(rowsH).join('path').attr('class','hx').attr('d',hexPath).attr('fill',fillH).attr('fill-opacity',opH).attr('stroke','none')
+        .on('mousemove',(e,d)=>{mt2.style.display='block';mt2.textContent=tip(d);const rb=mbox.parentElement.getBoundingClientRect();mt2.style.left=Math.min(e.clientX-rb.left+12,rb.width-260)+'px';mt2.style.top=(e.clientY-rb.top+12)+'px';})
+        .on('mouseleave',()=>mt2.style.display='none')
+        .on('click',(e,d)=>{const nm=stN(d);if(rows.some(r=>r.state===nm)){chosen=nm;sel.value=chosen;}pinned=d;draw();});
+      msvg.append('g').selectAll('path').data(CF_STATES.features).join('path').attr('d',path).attr('fill','none').attr('stroke',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?'var(--color-fg)':'var(--color-fg)').attr('stroke-opacity',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?1:0.5).attr('stroke-width',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?2:0.6).style('pointer-events','none');
+      const lg2=document.getElementById('map-legend');const sw2=(c,tx)=>{const d=document.createElement('span');d.innerHTML=`<span style="display:inline-block;width:.9rem;height:.9rem;background:${c};border-radius:2px;vertical-align:-.1rem;margin-right:.3rem;border:1px solid var(--color-border-line)"></span>${tx}`;return d;};
+      const fmtB=v=>mapView==='share'?f1(v*100)+'%':mapView==='risk'||mapView==='carbon'||mapView==='diff'?f2(v):f1(v*100);
+      const unit=mapView==='share'?'% full':mapView==='risk'?'% per year':mapView==='carbon'?'metric tons C per hectare per year':mapView==='diff'?'percentage points':'points';
+      if(mapUnc==='width'){const rg2=ub.map((x,i)=>i<5?(i<4?`${fmtB(x)} to ${fmtB(ub[i+1])}`:`${fmtB(x)} or more`):'');lg2.replaceChildren(...UNC.map((c,i)=>sw2(c,rg2[i])),sw2('transparent','width of the 95% range, '+unit));}
+      else if(mapView==='diff')lg2.replaceChildren(sw2('#D4D4FF','95% range includes zero (no clear difference)'),...V.cols.map((c,i)=>sw2(c,V.lab[i])));
+      else lg2.replaceChildren(...V.cols.map((c,i)=>sw2(c,V.lab[i])),...(mapView==='carbon'?[sw2('transparent','metric tons C per hectare per year')]:[]));
+    }
+    else if(mapScale==='hex12'&&HEX===null){document.getElementById('map-note').textContent='Loading the 12 km hexagon map.';}
   }
   // chart
   const box=document.getElementById('diff-chart');box.replaceChildren();
@@ -354,6 +410,7 @@ dash.onData(draw);
 <p><b>Yearly chance of damage.</b> An annual hazard model with forest type, stand age, ecological section, and the years between visits. The national curve, the causes, and the East and West comparison come from that model, with 95% intervals. State values are the average predicted for the state's plots.</p>
 <p><b>Growth.</b> 85,821 unharvested plots of the US Forest Service Forest Inventory and Analysis program, measured from 1996 to 2026 (276,984 remeasurement intervals, with curves fitted to the 266,635 intervals in the central range of crowding). Yearly aboveground carbon growth is plotted against the average crowding over each interval and smoothed with penalized splines. The leveling point is the first peak of the curve for growth after deaths, with 95% intervals from resampling whole plots 200 times. Shares of plots fuller than the leveling point use each plot's latest visit and its own region's value; the 68% national figure uses the national value. The hexagon map groups plots by their public coordinates into 60 km hexagons and shows only hexagons with at least 20 plots. Crowding here is the average over the interval between visits, a slightly different measure from the damage panels, which use crowding at the first visit.</p>
 <p><b>Carbon.</b> Expected yearly transfer of aboveground live tree carbon to dead pools, built from all forested plots with their sampling weights. The national interval reflects differences among ecological sections.</p>
+<p><b>12 km hexagon maps.</b> The 12 km maps use the hexagon layer of the 10 m relative density map for 2024: pointy-top hexagons 12 km from center to corner (21 km across, 374 square kilometers) in an equal-area projection, 20,175 of them with forest and plots to borrow. Each hexagon takes the current-evaluation forest plots inside it with their forest type, stand age, ecological section and carbon, and adds plots from the surrounding one to four rings of hexagons until it has at least five (11,538 hexagons use only their own plots, and 2,458 hexagons, 6% of forest area, still have fewer than five). The hexagon's relative density is the map's hexagon level, put on the plot scale by a linear calibration. The yearly damage chance and carbon transfer are the study's annual risk and severity models applied to each hexagon, spreading density within the hexagon with the plot-scale shape. The extra damage map is the model's predicted yearly chance at 60% full minus at 30% full for each hexagon's plots, with a 95% range from 200 draws of the model coefficients, so it is a modeled contrast, not the raw counts used for states. Ranges include model and map-level uncertainty but not the sampling of the nearby plots. The leveling point view subtracts the regional leveling point from each hexagon's mean density. Only hexagon aggregates are shown; no plot locations are used or released here.</p>
 <p><b>Limits.</b> These are associations between crowding at one visit and damage by the next, not the effect of thinning a forest. The growth results are also associations: they apply to plots not harvested between visits, they depend on how crowding is tracked between visits, and they are not thinning guidance. The work is not yet peer reviewed. No plot locations are shown or included.</p>
 </details></div></div>
 
