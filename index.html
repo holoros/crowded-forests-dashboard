@@ -87,12 +87,38 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 .cf #carbon-table{display:block;max-width:100%;overflow-x:auto}
 @media (max-width:520px){.cf .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-sm)}.cf .kpi{padding:.65rem}.cf .kpi .val{font-size:1.7rem}.cf .kpi .lab,.cf .kpi .ctx{font-size:.78rem}.cf .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-sm)}.cf .tile{padding:.65rem}.cf .tile .tn{font-size:1.6rem}.cf .tile .tl{font-size:.78rem}}
 @media (prefers-reduced-motion:reduce){.cf .tile,.cf .pb-fill{transition:none}.cf .tile:hover{transform:none}}
+
+.cf #cf-dlg{border:0;padding:0;border-radius:14px;width:min(640px,calc(100% - 1.5rem));max-height:88vh;overflow:auto;background:var(--color-panel);color:var(--color-fg);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cf #cf-dlg::backdrop{background:rgba(10,24,16,.55)}
+.cf #dlg-body{padding:0 1.2rem 1.2rem}.cf #dlg-body h2{font-family:var(--font-anthropic-serif);font-size:1.5rem;margin:0 0 .2rem;outline:none}
+.cf .dl-top{position:sticky;top:0;display:flex;justify-content:flex-end;padding:.6rem .8rem 0;background:linear-gradient(var(--color-panel) 70%,transparent);z-index:2}
+.cf .dl-x{all:unset;cursor:pointer;font-weight:700;font-size:.85rem;padding:.35rem .8rem;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel)}
+.cf .dl-x:hover{background:var(--accent-tint)}
+.cf .dl-open{all:unset;cursor:pointer;font-weight:700;font-size:.85rem;padding:.4rem .9rem;border-radius:999px;background:var(--accent);color:#fff}
+.cf .dl-open:hover{filter:brightness(1.15)}
+.cf #dlg-body p{font-size:.95rem;line-height:1.5}.cf .dl-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 .6rem}.cf .dl-note{color:var(--color-fg-muted);font-size:.8rem;margin:.3rem 0 0}
+.cf .dl-badge{display:inline-block;background:var(--accent-tint);color:var(--accent);font-weight:700;border-radius:999px;padding:.05rem .6rem;margin-right:.3rem}
+.cf .dl-h{font-weight:700;font-size:.9rem;margin:1rem 0 .4rem}
+.cf .dl-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.4rem 0}
+.cf .dl-stats div{border:1px solid var(--color-border-line);border-radius:8px;padding:.5rem .7rem}.cf .dl-stats b{display:block;font-family:var(--font-anthropic-serif);font-size:1.5rem;color:var(--accent);line-height:1.2}.cf .dl-stats span{font-size:.8rem;color:var(--color-fg-muted)}
+.cf .dl-brow{display:grid;grid-template-columns:1fr 4.6rem;gap:.5rem;align-items:center;margin:.12rem 0}.cf .dl-brow.big{grid-template-columns:9.5rem 1fr 3.2rem}
+.cf .dl-bl{font-size:.85rem}.cf .dl-bt{display:block;height:.8rem;background:var(--accent-tint);border-radius:4px;overflow:hidden}.cf .dl-bf{display:block;height:100%}
+.cf .dl-bf.obs,.cf .dl-bf.crw{background:#D60C00}.cf .dl-bf.prd{background:#2166ac}.cf .dl-bf.opn{background:#8fa9b8}
+.cf .dl-bv{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;font-size:.85rem}
+.cf .dl-cause{display:grid;grid-template-columns:4.6rem 1fr;gap:.5rem;align-items:center;margin:.35rem 0}.cf .dl-cl{font-weight:700;font-size:.85rem}.cf .dl-bars{min-width:0}
+.cf .dl-leg{font-size:.8rem;color:var(--color-fg-muted);margin-top:.3rem}.cf .dl-sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin:0 .25rem 0 .6rem;vertical-align:-.1rem}.cf .dl-sw.obs{background:#D60C00}.cf .dl-sw.prd{background:#2166ac}.cf .dl-sw:first-child{margin-left:0}
+.cf .dl-rr{display:grid;grid-template-columns:1fr;gap:.15rem;margin:.55rem 0}.cf .dl-rl{font-size:.82rem}.cf .dl-rt{position:relative;height:.9rem;background:var(--accent-tint);border-radius:4px}
+.cf .dl-w{position:absolute;top:.3rem;height:.3rem;background:#8fa9b8;border-radius:2px}.cf .dl-d{position:absolute;top:.1rem;width:.7rem;height:.7rem;margin-left:-.35rem;border-radius:50%;background:var(--accent);border:2px solid var(--color-panel);box-sizing:content-box}
+.cf .dl-z{position:absolute;top:0;bottom:0;width:2px;background:var(--color-fg);opacity:.6}.cf .dl-rv{font-weight:700;font-size:.85rem}.cf .dl-rv span{font-weight:400;color:var(--color-fg-muted)}
+@media (max-width:600px){.cf #cf-dlg{margin:auto 0 0;width:100%;max-width:100%;max-height:92vh;border-radius:16px 16px 0 0}.cf .dl-brow.big{grid-template-columns:6.5rem 1fr 3rem}}
+@media (prefers-reduced-motion:no-preference){.cf #cf-dlg[open]{animation:dlgin .22s ease}@keyframes dlgin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+.cf-disc{max-width:72rem;margin:1.5rem auto 0;padding-top:1rem;border-top:1px solid var(--color-border-line);color:var(--color-fg-muted);font-size:.9rem;font-family:var(--font-anthropic-sans)}.cf-disc h2{font-size:1rem;margin:0 0 .4rem;color:var(--color-fg)}.cf-disc p{margin:0 0 .4rem}
 </style>
 
 <div class="brand"><img src="crsf-logo.png" width="64" height="65" alt="Center for Research on Sustainable Forests logo"><p class="eyebrow">Center for Research on Sustainable Forests, University of Maine</p></div>
 <h1>Crowded forests are damaged more often</h1>
 <p class="lede" id="takeaway" data-source="natl" data-field="damage_rate_pct">&nbsp;</p>
-<p class="sub">Companion to <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article in The Conversation</a>. Our study has not yet been peer reviewed. <b>Crowding</b> is how full a forest is, measured as the trees on a plot as a share of the most its site can support. Updated December 3, 2026, with 12 km hexagon maps.</p>
+<p class="sub">Companion to <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article in The Conversation</a>. <b>Crowding</b> is how full a forest is, measured as the trees on a plot as a share of the most its site can support. Updated December 3, 2026, with 12 km hexagon maps.</p>
 
 <div class="kpis">
   <div class="kpi"><div class="lab">Lower 48 yearly chance of damage, nearly open forest (10% full)</div><div class="val">2.8%</div><div class="ctx">range 2.6% to 3.0%</div></div>
@@ -117,6 +143,7 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
   <div class="tip" id="map-tip"></div>
 </div>
 
+<dialog id="cf-dlg" aria-labelledby="dlg-title"><div class="dl-top"><button type="button" class="dl-x" id="dlg-x" aria-label="Close details">Close</button></div><div id="dlg-body"></div></dialog>
 <div class="card" id="why-card" style="margin-bottom:var(--cds-gap-md)">
   <h2>Why it matters</h2>
   <p class="note">Four numbers that show the scale of the issue. Tap a tile to see it on the map.</p>
@@ -140,6 +167,7 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 <div class="grid">
   <div class="card" id="state-card">
     <h2 id="state-name">&nbsp;</h2>
+    <p style="margin:0 0 var(--cds-gap-sm)"><button type="button" class="dl-open" id="open-state">See charts and what this means</button></p>
     <p class="note"><b>Crowded</b> means past 60% full and <b>open</b> means under 35% full. Shares are raw counts of remeasured plot visits, 1999 to 2026.</p>
     <div class="statrow">
       <div class="stat"><div class="lab">Crowded, % of plot visits</div><div class="val" id="s-crowd" data-source="states" data-field="plots_crowded_pct">&nbsp;</div></div>
@@ -232,7 +260,7 @@ const sel=document.getElementById('cf-state');
 let sortKey='diff_points', sortDir=-1, chosen=null;
 let mapView='share';
 document.querySelectorAll('#map-card .seg button[data-view]').forEach(b=>b.addEventListener('click',()=>{mapView=b.dataset.view;document.querySelectorAll('#map-card .seg button[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
-let mapScale='hex12',mapUnc='est',HEX=null,pinned=null;
+let mapScale='hex12',mapUnc='est',HEX=null,pinned=null,CFR=[];
 document.querySelectorAll('#scale-seg button').forEach(b=>b.addEventListener('click',()=>{mapScale=b.dataset.scale;document.querySelectorAll('#scale-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
 document.querySelectorAll('#unc-seg button').forEach(b=>b.addEventListener('click',()=>{mapUnc=b.dataset.unc;document.querySelectorAll('#unc-seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw();}));
 fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{const c={};j.cols.forEach((n,i)=>c[n]=i);HEX={c,states:j.states,regions:j.regions,rows:j.rows};draw();}).catch(()=>{HEX=false;mapScale='state';document.querySelectorAll('#scale-seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.scale==='state'?'true':'false'));draw();});
@@ -241,6 +269,11 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
 (function(){
   const card=document.getElementById('oot-card');if(!card)return;
   let AG=null,cur='Insects',pinQR=null,lk=new Map(),curU=1e-3,mark=()=>{};const hov={qr:null},kk=(q,r)=>(q+1024)*4096+(r+1024);
+  const maps={};const getMap=c=>maps[c]||(maps[c]=new Map(AG.rows[c].map(d=>[kk(d[0],d[1]),d])));
+  const CAUSES=['Insects','Fire','Weather'];
+  window.cfAg={
+    hex:(q,r)=>{if(!AG)return null;const U=AG.unit*100,o={};CAUSES.forEach(c=>{const d=getMap(c).get(kk(q,r));o[c]=d?{obs:d[4]*U,pred:d[5]*U}:null;});return o;},
+    state:name=>{if(!AG||typeof HEX==='undefined'||!HEX)return null;const cc=HEX.c,U=AG.unit*100,o={};CAUSES.forEach(k=>{const m=getMap(k);let w=0,so=0,sp=0,tot=0;HEX.rows.forEach(d=>{if(HEX.states[d[cc.st]]!==name)return;const f=d[cc.forest_ha];tot+=f;const a=m.get(kk(d[cc.q],d[cc.r]));if(a){w+=f;so+=f*a[4];sp+=f*a[5];}});o[k]=w>0&&w/tot>=0.25?{obs:so/w*U,pred:sp/w*U,cov:w/tot}:null;});return o;}};
   const btns=card.querySelectorAll('#ag-seg button');
   btns.forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.ag;btns.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render();}));
   fetch('dash_agent_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{AG=j;card.style.display='';render();}).catch(()=>{card.style.display='none';});
@@ -307,7 +340,7 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
       svg.append('rect').attr('width',MW).attr('height',MH).attr('fill','transparent').style('cursor','crosshair')
         .on('pointermove',ev=>{const [px,py]=d3.pointer(ev,svg.node());const q=hexAt(px,py);if(!hov.qr||hov.qr[0]!==q[0]||hov.qr[1]!==q[1]){hov.qr=q;mark();}})
         .on('pointerleave',()=>{hov.qr=null;mark();})
-        .on('click',ev=>{const [px,py]=d3.pointer(ev,svg.node());const q=hexAt(px,py);pinQR=(pinQR&&pinQR[0]===q[0]&&pinQR[1]===q[1])?null:q;hov.qr=null;mark();});
+        .on('click',ev=>{const [px,py]=d3.pointer(ev,svg.node());const q=hexAt(px,py);pinQR=(pinQR&&pinQR[0]===q[0]&&pinQR[1]===q[1])?null:q;hov.qr=null;mark();if(pinQR)cfOpen('hex',pinQR[0],pinQR[1]);});
     });
     mark();stateLine();
   }
@@ -334,6 +367,70 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target);}}),{threshold:.6});
   document.querySelectorAll('.cf .kpi .val,.cf .tile .tn').forEach(el=>io.observe(el));
 })();
+
+// click-through detail dialog
+const CFE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CF_LEV={North:48.5,Central:40,Southeast:38.5,West:40.5};
+function cfCauses(data,title,note){
+  const ks=['Insects','Fire','Weather'].filter(k=>data&&data[k]);
+  if(!ks.length)return '<p class="dl-note">Too few plot visits from 2016 on to show damage by cause here.</p>';
+  const mx=Math.max(...ks.flatMap(k=>[data[k].obs,data[k].pred]),1e-9),w=v=>v>0?Math.max(1.5,v/mx*100):0,pc2=v=>v>=1?v.toFixed(1)+'%':v.toFixed(2)+'%';
+  return `<div class="dl-h">${title}</div>`+ks.map(k=>`<div class="dl-cause"><span class="dl-cl">${k}</span><div class="dl-bars"><div class="dl-brow"><span class="dl-bt"><span class="dl-bf obs" style="width:${w(data[k].obs)}%"></span></span><span class="dl-bv">${data[k].obs>0?pc2(data[k].obs):'none seen'}</span></div><div class="dl-brow"><span class="dl-bt"><span class="dl-bf prd" style="width:${w(data[k].pred)}%"></span></span><span class="dl-bv">${pc2(data[k].pred)}</span></div></div></div>`).join('')+`<div class="dl-leg"><span class="dl-sw obs"></span>Observed <span class="dl-sw prd"></span>Predicted</div><p class="dl-note">${note}</p>`;
+}
+function cfRange(label,val,lo,hi,fmt,zeroLine){
+  const a=Math.min(lo,0),b=Math.max(hi,0),pad=(b-a)*.08||1,d0=a-pad,d1=b+pad,x=v=>(v-d0)/(d1-d0)*100;
+  return `<div class="dl-rr"><div class="dl-rl">${label}</div><div class="dl-rt">${zeroLine?`<span class="dl-z" style="left:${x(0)}%"></span>`:''}<span class="dl-w" style="left:${x(lo)}%;width:${Math.max(.8,x(hi)-x(lo))}%"></span><span class="dl-d" style="left:${x(val)}%"></span></div><div class="dl-rv">${fmt(val)} <span>(${fmt(lo)} to ${fmt(hi)})</span></div></div>`;
+}
+function cfHexHTML(q,r){
+  if(!HEX)return '';const c=HEX.c,d=HEX.rows.find(x=>x[c.q]===q&&x[c.r]===r);if(!d)return '';
+  const st=HEX.states[d[c.st]],reg=HEX.regions[d[c.reg]],f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+  const rd=d[c.rd]/10,rdl=d[c.rd_lo]/10,rdh=d[c.rd_hi]/10,p=d[c.p]/1000,pl=d[c.p_lo]/1000,ph=d[c.p_hi]/1000,tr=d[c.tr]/1e4,dp=d[c.dp]/1000,dl=d[c.dp_lo]/1000,dh=d[c.dp_hi]/1000;
+  const lv=d[c.lev]/10,lvl=d[c.lev_lo]/10,lvh=d[c.lev_hi]/10,LP=CF_LEV[reg];
+  const levTxt=lv>=5?`about ${f1(lv)} points above the ${reg} growth leveling point (${LP}% full), where extra density stops adding growth. Being above it does not mean the forest needs thinning.`:lv<=-5?`about ${f1(-lv)} points below the ${reg} growth leveling point (${LP}% full), so there is room to fill before extra trees stop adding growth.`:`within about 5 points of the ${reg} growth leveling point (${LP}% full).`;
+  const dpTxt=dl>0?`A crowded forest (60% full) here has about ${f2(dp)} points more yearly chance of damage than a half-full one (30% full). The whole range is above zero, so the gap is clear.`:dh<0?`A crowded forest here has less yearly chance of damage than a half-full one, and the whole range is below zero.`:`The model shows no clear difference in damage between crowded (60% full) and half-full (30% full) forest here. The East and West are modeled separately, so this reflects the model for the ${reg==='West'?'West':'East'}.`;
+  const ha=Math.round(d[c.forest_ha]/100)*100;
+  return `<h2 id="dlg-title" tabindex="-1">A 12 km hexagon in ${CFE(st)}</h2>
+  <p class="dl-sub">About ${ha.toLocaleString('en-US')} hectares of forest, modeled for 2024 from ${d[c.donors]} forest plots${d[c.ring]>0?` in and up to ${d[c.ring]} ring${d[c.ring]>1?'s':''} of hexagons around it`:' inside it'}.</p>
+  <div class="dl-h">How the hexagon compares, with likely ranges</div>
+  ${cfRange('How full the forest is (% of the site maximum)',rd,rdl,rdh,v=>f1(v)+'%',false)}
+  ${cfRange('Yearly chance of damage (%)',p,pl,ph,v=>f2(v)+'%',false)}
+  ${cfRange('Extra damage when crowded (percentage points)',dp,dl,dh,sg,true)}
+  ${cfRange('Distance above the growth leveling point (points)',lv,lvl,lvh,v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),true)}
+  <div class="dl-h">What this means</div>
+  <p>Forest here is ${f1(rd)}% full, ${levTxt} The yearly chance of damage from any natural cause is ${f2(p)}%, and about ${tr.toFixed(2)} metric tons of carbon per hectare move from live to dead trees each year.</p>
+  <p>${dpTxt}</p>
+  ${cfCauses(window.cfAg?window.cfAg.hex(q,r):null,'Damage by cause, 2016 and later: observed and predicted yearly chance','Hexagons with fewer than 20 plot visits within 5 rings are not shown. The insect model underpredicts overall.')}
+  <p><button type="button" class="dl-open" data-st="${CFE(st)}">Open ${CFE(st)} details</button></p>`;
+}
+function cfStateHTML(name){
+  const r=CFR.find(x=>x.state===name);if(!r)return '';
+  const rk=[...CFR].sort((a,b)=>b.risk_pct-a.risk_pct).findIndex(x=>x.state===name)+1,few=r.signal==='too few plots';
+  const mx=Math.max(r.damage_open_pct,r.damage_crowded_pct,1);
+  const bar=(l,v,cl)=>`<div class="dl-brow big"><span class="dl-bl">${l}</span><span class="dl-bt"><span class="dl-bf ${cl}" style="width:${Math.max(1.5,v/mx*100)}%"></span></span><span class="dl-bv">${fmtP(v)}</span></div>`;
+  const sig=few?'Too few plots here for a result: fewer than 100 visits were made to open or to crowded plots.':`${r.signal==='higher in crowded'?'Crowded forests here were damaged more often than open ones.':r.signal==='lower in crowded'?'Crowded forests here were damaged less often than open ones.':'The data do not show a clear difference between crowded and open forest here.'} The gap is ${sgn(r.diff_points)} percentage points, with a likely range of ${fR(r.diff_lo_points)} to ${fR(r.diff_hi_points)}. These are raw counts of plots, not adjusted for forest type, age, or location.`;
+  const ag=window.cfAg?window.cfAg.state(name):null;
+  return `<h2 id="dlg-title" tabindex="-1">${CFE(r.state)}</h2>
+  <p class="dl-sub"><span class="dl-badge">${RES[r.signal]}</span> Based on ${d3.format(',')(r.n_plots)} plots.</p>
+  <div class="dl-stats"><div><b>${fmtP(r.plots_crowded_pct)}</b><span>of plot visits were crowded (past 60% full)</span></div><div><b>${r.risk_pct.toFixed(1)}%</b><span>modeled yearly chance of damage, ${rk} of ${CFR.length} states</span></div><div><b>${fmtC(r.carbon_tg)}</b><span>metric tons of carbon moved to dead trees each year</span></div><div><b style="font-size:1.1rem">${CFE(r.top_cause)}</b><span>most common cause of damage</span></div></div>
+  ${few?'':`<div class="dl-h">Share of plots damaged between inventory visits</div>${bar('Open (under 35% full)',r.damage_open_pct,'opn')}${bar('Crowded (past 60% full)',r.damage_crowded_pct,'crw')}`}
+  <p>${sig}</p>
+  ${cfCauses(ag,'Damage by cause, 2016 and later: observed and predicted yearly chance',ag&&Object.values(ag).some(v=>v)?'Forest-weighted average of 12 km hexagons with enough visits. Cause estimates are for forest in the state that those hexagons cover.':'')}`;
+}
+function cfOpen(kind,a,b){
+  const dlg=document.getElementById('cf-dlg');if(!dlg)return;
+  const h=kind==='state'?cfStateHTML(a):cfHexHTML(a,b);if(!h)return;
+  document.getElementById('dlg-body').innerHTML=h;
+  if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
+  dlg.scrollTop=0;const t=document.getElementById('dlg-title');if(t)t.focus({preventScroll:true});
+}
+(function(){
+  const dlg=document.getElementById('cf-dlg');if(!dlg)return;
+  const cl=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open');};
+  document.getElementById('dlg-x').addEventListener('click',cl);
+  dlg.addEventListener('click',e=>{if(e.target===dlg)cl();const o=e.target.closest('.dl-open[data-st]');if(o)cfOpen('state',o.dataset.st);});
+  const os=document.getElementById('open-state');if(os)os.addEventListener('click',()=>{if(typeof chosen!=='undefined'&&chosen)cfOpen('state',chosen);});
+})();
+window.__cf={cfOpen,cfStateHTML,cfHexHTML,states:()=>CFR.map(r=>r.state),hexes:()=>HEX.rows.map(d=>[d[HEX.c.q],d[HEX.c.r]])};
 const RES={'higher in crowded':'More damage when crowded','lower in crowded':'Less damage when crowded','no clear difference':'Unclear','too few plots':'Too few plots'};
 const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0);
 const rng=r=>`${sgn(r.diff_points)} points (likely range ${fR(r.diff_lo_points)} to ${fR(r.diff_hi_points)})`;
@@ -354,7 +451,7 @@ function draw(){
   const names=rows.map(r=>r.state).sort();
   const cur=sel.value;sel.replaceChildren(new Option('Choose a state',''),...names.map(n=>new Option(n)));sel.value=chosen??cur??'';
   if(!chosen&&rows.length){chosen='Maine';sel.value=chosen;}
-  const r=rows.find(x=>x.state===chosen);
+  const r=rows.find(x=>x.state===chosen);CFR=rows;
   document.getElementById('state-name').textContent=r?r.state:'Choose a state';
   const set=(id,v)=>{document.getElementById(id).textContent=v;};
   set('s-crowd',r?fmtP(r.plots_crowded_pct):'');set('s-open',r?fmtP(r.damage_open_pct):'');set('s-crowded',r?fmtP(r.damage_crowded_pct):'');set('s-cause',r?r.top_cause:'');set('s-risk',r?r.risk_pct.toFixed(1)+'%':'');set('s-carbon',r?fmtC(r.carbon_tg):'');
@@ -386,7 +483,7 @@ function draw(){
     const mt=document.getElementById('map-tip');
     msvg.append('g').selectAll('path').data(CF_STATES.features).join('path').attr('d',path).attr('fill',fill).attr('stroke',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?'var(--color-fg)':'var(--color-panel)').attr('stroke-width',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?2:0.8).style('cursor','pointer')
       .on('mousemove',(e,f)=>{const r=byAbb.get(f.properties.abb);mt.style.display='block';mt.textContent=mapView==='hex'?`${r?r.state:f.properties.abb}: hover a hexagon for its numbers`:r?(mapView==='risk'?`${r.state}: ${r.risk_pct.toFixed(1)}% yearly chance of damage, ${fmtC(r.carbon_tg)} metric tons of carbon to dead trees a year`:mapView==='share'?`${r.state}: ${fmtP(r.plots_crowded_pct)} of plot visits crowded (${d3.format(',')(+r.n_crowded)} of ${d3.format(',')(+r.n_conditions)})`:`${r.state}: ${RES[r.signal]}, ${fmtP(r.damage_crowded_pct)} crowded vs ${fmtP(r.damage_open_pct)} open damaged, ${rng(r)}`):`${f.properties.abb}: not in the frame`;const rb=mbox.parentElement.getBoundingClientRect();mt.style.left=Math.min(e.clientX-rb.left+12,rb.width-240)+'px';mt.style.top=(e.clientY-rb.top+12)+'px';})
-      .on('mouseleave',()=>mt.style.display='none').on('click',(e,f)=>{const r=byAbb.get(f.properties.abb);if(r){chosen=r.state;sel.value=chosen;draw();}});
+      .on('mouseleave',()=>mt.style.display='none').on('click',(e,f)=>{const r=byAbb.get(f.properties.abb);if(r){chosen=r.state;sel.value=chosen;draw();cfOpen('state',r.state);}});
     if(mapView==='hex'){
       const HX=dash.data('hexopt').data,R=346.41,HW=300;
       const hp=d=>{const [cx,cy]=d;return 'M'+[[cx,cy+R],[cx+HW,cy+R/2],[cx+HW,cy-R/2],[cx,cy-R],[cx-HW,cy-R/2],[cx-HW,cy+R/2]].map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';};
@@ -436,7 +533,7 @@ function draw(){
       msvg.append('g').selectAll('path').data(rowsH).join('path').attr('class','hx').attr('d',hexPath).attr('fill',fillH).attr('fill-opacity',opH).attr('stroke','none')
         .on('mousemove',(e,d)=>{mt2.style.display='block';mt2.textContent=tip(d);const rb=mbox.parentElement.getBoundingClientRect();mt2.style.left=Math.min(e.clientX-rb.left+12,rb.width-260)+'px';mt2.style.top=(e.clientY-rb.top+12)+'px';})
         .on('mouseleave',()=>mt2.style.display='none')
-        .on('click',(e,d)=>{const nm=stN(d);if(rows.some(r=>r.state===nm)){chosen=nm;sel.value=chosen;}pinned=d;draw();});
+        .on('click',(e,d)=>{const nm=stN(d);if(rows.some(r=>r.state===nm)){chosen=nm;sel.value=chosen;}pinned=d;draw();cfOpen('hex',d[cI.q],d[cI.r]);});
       if(pinned)msvg.append('path').attr('d',hexPath(pinned)).attr('fill','none').attr('stroke','#fff').attr('stroke-width',5).style('pointer-events','none');
       if(pinned)msvg.append('path').attr('d',hexPath(pinned)).attr('fill','none').attr('stroke','#111').attr('stroke-width',2.5).style('pointer-events','none');
       msvg.append('g').selectAll('path').data(CF_STATES.features).join('path').attr('d',path).attr('fill','none').attr('stroke',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?'var(--color-fg)':'var(--color-fg)').attr('stroke-opacity',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?1:0.5).attr('stroke-width',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?2:0.6).style('pointer-events','none');
@@ -553,5 +650,9 @@ dash.onData(draw);
 <p><b>Limits.</b> These are associations between crowding at one visit and damage by the next, not the effect of thinning a forest. The growth results are associations too, for plots not harvested between visits, and are not thinning guidance.</p>
 </details></div></div>
 
+<section class="cf-disc" aria-labelledby="disc-h"><h2 id="disc-h">Disclosure</h2>
+<p><b>Peer review.</b> The studies behind this page have not yet been peer reviewed, and their results may change in review.</p>
+<p><b>Use of AI.</b> Claude, an AI assistant from Anthropic, helped write the analysis code, build this page, and edit its text. The authors directed the analyses, reviewed the results and text, and are responsible for the content.</p>
+<p><b>Data.</b> The estimates use public US Forest Service FIA data. Only summaries by state and by hexagon are shown, and no plot locations are shown or included.</p></section>
 <p class="cf-foot">Companion dashboard to <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">an article in The Conversation</a> by Aaron Weiskittel, Adam Daigneault, and Christopher Woodall. Data, code, and summary results: <a href="https://doi.org/10.5281/zenodo.23886182" target="_blank" rel="noopener">doi 10.5281/zenodo.23886182</a>. The 12 km hexagon table: <a href="https://doi.org/10.5281/zenodo.24796634" target="_blank" rel="noopener">doi 10.5281/zenodo.24796634</a>. Growth results: Chivhenge, Weiskittel, Ray, Woodall, D’Amato, and Daigneault, manuscript in preparation, with code and aggregated estimates at <a href="https://doi.org/10.5281/zenodo.23397937" target="_blank" rel="noopener">doi 10.5281/zenodo.23397937</a>. Updated December 3, 2026.</p>
 </body></html>
