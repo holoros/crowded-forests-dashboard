@@ -39,3 +39,20 @@ The page also shows where growth after tree deaths levels off as forests fill up
 - `dash_growth_hex_optimum.csv`: for each 60 km hexagon with at least 20 unharvested plots (`n_plots`), the hexagon centroid in EPSG:5070 metres (`x_m`, `y_m`), the median of latest plot relative density minus the leveling point of the plot's region (`med_diff`), and the share of plots above it (`share_above`). Plots were assigned to hexagons from public FIA coordinates.
 
 All three files are aggregates. No plot locations are shown or included.
+
+
+## 12 km hexagon maps (added December 3, 2026)
+
+The map card now opens on 12 km hexagons, with the state maps kept under the States button. Views: extra damage when crowded, how crowded, yearly chance of damage, carbon moved to dead trees, and growth leveling point, each with a How uncertain companion that colors the 95% range width.
+
+- `dash_hex12.csv` and `dash_hex12.json` (the page reads the JSON; same numbers, scaled to integers): 20,175 hexagons of the 2024 10 m relative density product's hexagon layer. Pointy-top hexagons 12 km from center to corner (21 km across, 374 square kilometers) on an equal-area grid. The `hex12` column holds lattice indices (q r), not coordinates; the page rebuilds each hexagon from them. No plot locations or identifiers are included.
+- `rd`, `rd_lo`, `rd_hi`: calibrated mean relative density with a 95% range from the level's standard error. `p`, `p_lo`, `p_hi`: yearly chance of any natural disturbance, stored as a fraction (0.0725 is 7.25%), from the study's annual occurrence model with 200 section-clustered coefficient draws. `tr`, `tr_lo`, `tr_hi`: expected transfer of live aboveground carbon to dead pools, metric tons of carbon per forest hectare per year (the hexagons add to about 40 million metric tons; the state table's national total is 39.5 million).
+- `p03`, `p06`, `dp`, `dp_lo`, `dp_hi`, `signal`: modeled yearly chance of damage at relative density 0.3 and 0.6 for the plots in and near each hexagon, their difference (stored as a fraction; multiply by 100 for percentage points), and its 95% range from 200 draws of the region-specific (East or West) occurrence model. This is a model contrast, not the raw counts used for the state maps. The area-weighted ratio across hexagons is 1.10, matching the national 1.09 in the study.
+- `lev_region`, `lev_opt`, `lev_diff`, `lev_diff_lo`, `lev_diff_hi`: region (from the level II ecoregion; hexagons without one take the nearest hexagon's region), the regional leveling point, and mean relative density minus it. All forest by the density map, so it is not the same quantity as the 60 km view of unharvested plots.
+- `donors` and `ring`: number of plots behind the estimate and how many hexagon rings were searched (0 means the hexagon's own plots; 2 to 4 are drawn faded). `forest_ha_pixels` under 1,870 hectares (5% forest) are drawn very faint.
+- Ranges include model-coefficient and density-level uncertainty. They do not include sampling of the donor plots.
+- `crsf-logo.png`: CRSF full color logo (2018). `index_PREV_20261203.html` is the page before this change.
+
+Source job: firebreather `crowded_hex12_20261203` (builds on `rd_maps12_lu_20261115`). Draft study, not peer reviewed.
+
+Notes from review (December 3, 2026): `forest_ha` is area-weighted from the density map and can exceed the hexagon's pixel-based area in some hexagons (use `forest_ha_pixels` for a strict cap); hexagon sums differ from state-table totals (hexagons 245 vs 254.6 million hectares; carbon transfer differs by more than 15% in nine states) because the two come from different models; 2,458 hexagons have fewer than five plots; `tr` can be slightly negative in 18 hexagons (net transfer).
