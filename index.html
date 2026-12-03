@@ -113,6 +113,11 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 @media (max-width:600px){.cf #cf-dlg{margin:auto 0 0;width:100%;max-width:100%;max-height:92vh;border-radius:16px 16px 0 0}.cf .dl-brow.big{grid-template-columns:6.5rem 1fr 3rem}}
 @media (prefers-reduced-motion:no-preference){.cf #cf-dlg[open]{animation:dlgin .22s ease}@keyframes dlgin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 .cf-disc{max-width:72rem;margin:1.5rem auto 0;padding-top:1rem;border-top:1px solid var(--color-border-line);color:var(--color-fg-muted);font-size:.9rem;font-family:var(--font-anthropic-sans)}.cf-disc h2{font-size:1rem;margin:0 0 .4rem;color:var(--color-fg)}.cf-disc p{margin:0 0 .4rem}
+
+.cf #area-card select{font:inherit;padding:.3rem .5rem;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg)}
+.cf #ar-file:focus-visible+*,.cf #ar-file-l:focus-visible{outline:3px solid #1a6fd4;outline-offset:2px}
+.cf .dl-thr{margin:.2rem 0 .4rem}
+@media print{body.print-area .cf>*:not(#area-card):not(.cf-disc){display:none!important}body.print-area #area-card button,body.print-area #area-card .ctl{display:none!important}body.print-area{background:#fff}}
 </style>
 
 <div class="brand"><img src="crsf-logo.png" width="64" height="65" alt="Center for Research on Sustainable Forests logo"><p class="eyebrow">Center for Research on Sustainable Forests, University of Maine</p></div>
@@ -153,6 +158,17 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
     <button type="button" class="tile" data-go="carbon"><span class="tn">39.5M</span><span class="tl">metric tons of carbon move from living to dead trees each year across the Lower 48.</span><span class="tg">Show on the map</span></button>
     <div class="tile static"><span class="tn">$49.5B</span><span class="tl">a year in eastern timber lost to insects, disease, fire, weather, and other disturbances in the decade ending 2024, up from $30.8B (Wear and Coulston 2026).</span></div>
   </div>
+</div>
+<div class="card" id="area-card" style="margin-bottom:var(--cds-gap-md)">
+  <h2>Your area</h2>
+  <p class="note">Summarize the 12 km hexagons in an area you choose, such as a county, national forest, or your own land. A hexagon counts if its center is inside the area. Your location and files stay in your browser and are not uploaded.</p>
+  <div class="ctl" style="flex-wrap:wrap;gap:.6rem;align-items:center">
+    <button type="button" class="dl-open" id="ar-near">Forest near me</button>
+    <label class="cap" for="ar-rad">Radius</label><select id="ar-rad" aria-label="Radius around your location"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select>
+    <label class="dl-open" for="ar-file" tabindex="0" id="ar-file-l">Upload an area (GeoJSON)</label><input type="file" id="ar-file" accept=".geojson,.json,application/geo+json,application/json" style="position:absolute;left:-9999px">
+    <button type="button" class="dl-x" id="ar-clear">Clear</button>
+  </div>
+  <div id="ar-out" aria-live="polite" style="margin-top:var(--cds-gap-sm)"></div>
 </div>
 <div class="card" id="oot-card" style="margin-bottom:var(--cds-gap-md);display:none">
   <h2>Observed and predicted damage by cause, 2016 and later</h2>
@@ -273,6 +289,7 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
   const CAUSES=['Insects','Fire','Weather'];
   window.cfAg={
     hex:(q,r)=>{if(!AG)return null;const U=AG.unit*100,o={};CAUSES.forEach(c=>{const d=getMap(c).get(kk(q,r));o[c]=d?{obs:d[4]*U,pred:d[5]*U}:null;});return o;},
+    area:rows=>{if(!AG||!HEX)return null;const cc=HEX.c,U=AG.unit*100,o={};CAUSES.forEach(k=>{const m=getMap(k);let w=0,so=0,sp=0,tot=0;rows.forEach(d=>{const f=d[cc.forest_ha];tot+=f;const a=m.get(kk(d[cc.q],d[cc.r]));if(a){w+=f;so+=f*a[4];sp+=f*a[5];}});o[k]=w>0&&w/tot>=0.25?{obs:so/w*U,pred:sp/w*U,cov:w/tot}:null;});return o;},
     state:name=>{if(!AG||typeof HEX==='undefined'||!HEX)return null;const cc=HEX.c,U=AG.unit*100,o={};CAUSES.forEach(k=>{const m=getMap(k);let w=0,so=0,sp=0,tot=0;HEX.rows.forEach(d=>{if(HEX.states[d[cc.st]]!==name)return;const f=d[cc.forest_ha];tot+=f;const a=m.get(kk(d[cc.q],d[cc.r]));if(a){w+=f;so+=f*a[4];sp+=f*a[5];}});o[k]=w>0&&w/tot>=0.25?{obs:so/w*U,pred:sp/w*U,cov:w/tot}:null;});return o;}};
   const btns=card.querySelectorAll('#ag-seg button');
   btns.forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.ag;btns.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render();}));
@@ -375,7 +392,8 @@ function cfCauses(data,title,note){
   const ks=['Insects','Fire','Weather'].filter(k=>data&&data[k]);
   if(!ks.length)return '<p class="dl-note">Too few plot visits from 2016 on to show damage by cause here.</p>';
   const mx=Math.max(...ks.flatMap(k=>[data[k].obs,data[k].pred]),1e-9),w=v=>v>0?Math.max(1.5,v/mx*100):0,pc2=v=>v>=1?v.toFixed(1)+'%':v.toFixed(2)+'%';
-  return `<div class="dl-h">${title}</div>`+ks.map(k=>`<div class="dl-cause"><span class="dl-cl">${k}</span><div class="dl-bars"><div class="dl-brow"><span class="dl-bt"><span class="dl-bf obs" style="width:${w(data[k].obs)}%"></span></span><span class="dl-bv">${data[k].obs>0?pc2(data[k].obs):'none seen'}</span></div><div class="dl-brow"><span class="dl-bt"><span class="dl-bf prd" style="width:${w(data[k].pred)}%"></span></span><span class="dl-bv">${pc2(data[k].pred)}</span></div></div></div>`).join('')+`<div class="dl-leg"><span class="dl-sw obs"></span>Observed <span class="dl-sw prd"></span>Predicted</div><p class="dl-note">${note}</p>`;
+  const ord=[...ks].sort((x,y)=>data[y].obs-data[x].obs),top=ord[0],lw=k=>k.toLowerCase(),thr=data[top].obs>0?`<p class="dl-thr"><b>Biggest threat in 2016 and later:</b> ${lw(top)}, with an observed yearly chance of ${pc2(data[top].obs)}${ord[1]?`, ahead of ${ord.slice(1).map(k=>lw(k)+' ('+pc2(data[k].obs)+')').join(' and ')}`:''}. Ranking is by what was observed.</p>`:'';
+  return thr+`<div class="dl-h">${title}</div>`+ks.map(k=>`<div class="dl-cause"><span class="dl-cl">${k}</span><div class="dl-bars"><div class="dl-brow"><span class="dl-bt"><span class="dl-bf obs" style="width:${w(data[k].obs)}%"></span></span><span class="dl-bv">${data[k].obs>0?pc2(data[k].obs):'none seen'}</span></div><div class="dl-brow"><span class="dl-bt"><span class="dl-bf prd" style="width:${w(data[k].pred)}%"></span></span><span class="dl-bv">${pc2(data[k].pred)}</span></div></div></div>`).join('')+`<div class="dl-leg"><span class="dl-sw obs"></span>Observed <span class="dl-sw prd"></span>Predicted</div><p class="dl-note">${note}</p>`;
 }
 function cfRange(label,val,lo,hi,fmt,zeroLine){
   const a=Math.min(lo,0),b=Math.max(hi,0),pad=(b-a)*.08||1,d0=a-pad,d1=b+pad,x=v=>(v-d0)/(d1-d0)*100;
@@ -534,6 +552,7 @@ function draw(){
         .on('mousemove',(e,d)=>{mt2.style.display='block';mt2.textContent=tip(d);const rb=mbox.parentElement.getBoundingClientRect();mt2.style.left=Math.min(e.clientX-rb.left+12,rb.width-260)+'px';mt2.style.top=(e.clientY-rb.top+12)+'px';})
         .on('mouseleave',()=>mt2.style.display='none')
         .on('click',(e,d)=>{const nm=stN(d);if(rows.some(r=>r.state===nm)){chosen=nm;sel.value=chosen;}pinned=d;draw();cfOpen('hex',d[cI.q],d[cI.r]);});
+      if(window.CF_AREA&&window.CF_AREA.length)msvg.append('path').attr('d',window.CF_AREA.map(hexPath).join('')).attr('fill','none').attr('stroke','#111').attr('stroke-width',1.3).style('pointer-events','none');
       if(pinned)msvg.append('path').attr('d',hexPath(pinned)).attr('fill','none').attr('stroke','#fff').attr('stroke-width',5).style('pointer-events','none');
       if(pinned)msvg.append('path').attr('d',hexPath(pinned)).attr('fill','none').attr('stroke','#111').attr('stroke-width',2.5).style('pointer-events','none');
       msvg.append('g').selectAll('path').data(CF_STATES.features).join('path').attr('d',path).attr('fill','none').attr('stroke',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?'var(--color-fg)':'var(--color-fg)').attr('stroke-opacity',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?1:0.5).attr('stroke-width',f=>chosen&&byAbb.get(f.properties.abb)?.state===chosen?2:0.6).style('pointer-events','none');
@@ -633,6 +652,65 @@ function draw(){
   const cb=document.querySelector('#carbon-table tbody');
   cb.replaceChildren(...(C.status==='ok'?C.data:[]).map(d=>{const tr=document.createElement('tr');[d.finding,d.what_it_says].forEach(c=>{const td=document.createElement('td');td.textContent=c;tr.appendChild(td);});const td=document.createElement('td');const a=document.createElement('a');a.href=d.url;a.target='_blank';a.rel='noopener';a.textContent=d.source;td.appendChild(a);tr.appendChild(td);return tr;}));
 }
+
+// your area: near me, GeoJSON upload, CSV, print, shareable link
+function cfProj(lon,lat){const a=6378137,f=1/298.257222101,e2=2*f-f*f,e=Math.sqrt(e2),R=Math.PI/180;
+  const q=ph=>{const s=Math.sin(ph);return (1-e2)*(s/(1-e2*s*s)-Math.log((1-e*s)/(1+e*s))/(2*e));},m=ph=>Math.cos(ph)/Math.sqrt(1-e2*Math.sin(ph)**2);
+  const p1=29.5*R,p2=45.5*R,p0=23*R,l0=-96*R,n=(m(p1)**2-m(p2)**2)/(q(p2)-q(p1)),C=m(p1)**2+n*q(p1),r0=a*Math.sqrt(C-n*q(p0))/n,rho=a*Math.sqrt(C-n*q(lat*R))/n,th=n*(lon*R-l0);
+  return [rho*Math.sin(th),r0-rho*Math.cos(th)];}
+window.CF_AREA=[];let CF_AREA_LABEL='';
+function cfHexXY(d){const c=HEX.c;return [207.846*(d[c.q]+d[c.r]/2)*100,180*d[c.r]*100];}
+function cfSetArea(rows,label){window.CF_AREA=rows;CF_AREA_LABEL=label;cfAreaOut();if(typeof draw==='function')draw();}
+function cfAreaOut(){
+  const out=document.getElementById('ar-out'),rows=window.CF_AREA;
+  if(!rows.length){out.innerHTML=CF_AREA_LABEL?`<p class="dl-note">${CFE(CF_AREA_LABEL)}</p>`:'';return;}
+  const c=HEX.c;let ha=0,rd=0,p=0,tr=0,lv=0,cl=0,trT=0;
+  rows.forEach(d=>{const w=d[c.forest_ha];ha+=w;rd+=w*d[c.rd]/10;p+=w*d[c.p]/1000;tr+=w*d[c.tr]/1e4;trT+=w*d[c.tr]/1e4;if(d[c.lev]>0)lv+=w;if(d[c.dp_lo]>0)cl+=w;});
+  const f1=v=>v.toFixed(1),ag=window.cfAg?window.cfAg.area(rows):null;
+  out.innerHTML=`<div class="dl-h" style="margin-top:0">${CFE(CF_AREA_LABEL)}: ${rows.length.toLocaleString('en-US')} hexagons, about ${Math.round(ha/1000).toLocaleString('en-US')} thousand hectares of forest</div>
+  <div class="dl-stats" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))"><div><b>${f1(rd/ha)}%</b><span>how full the forest is, on average</span></div><div><b>${(p/ha).toFixed(1)}%</b><span>modeled yearly chance of damage</span></div><div><b>${trT>=1e6?(trT/1e6).toFixed(2)+' million':Math.round(trT/1e3).toLocaleString('en-US')+' thousand'}</b><span>metric tons of carbon moved to dead trees each year</span></div><div><b>${Math.round(100*lv/ha)}%</b><span>of forest area is above the growth leveling point</span></div><div><b>${Math.round(100*cl/ha)}%</b><span>of forest area shows clearly more damage when crowded</span></div></div>
+  ${cfCauses(ag,'Damage by cause, 2016 and later: observed and predicted yearly chance','Area-weighted average of hexagons with enough plot visits. Averages of hexagon estimates are shown without combined ranges, so treat small areas as rough.')}
+  <p style="margin-top:.6rem"><button type="button" class="dl-open" id="ar-csv">Download hexagon table (CSV)</button> <button type="button" class="dl-open" id="ar-print">Print or save as PDF</button> <button type="button" class="dl-x" id="ar-map">Outline on the map</button></p>`;
+}
+function cfCsv(){const c=HEX.c,H='hexagon_q,hexagon_r,state,forest_ha,percent_full,yearly_chance_damage_pct,carbon_to_dead_MgC_per_ha_yr,extra_damage_when_crowded_points,extra_damage_lo,extra_damage_hi,distance_above_leveling_point_points\n';
+  const t=window.CF_AREA.map(d=>[d[c.q],d[c.r],'"'+HEX.states[d[c.st]]+'"',d[c.forest_ha],(d[c.rd]/10).toFixed(1),(d[c.p]/1000).toFixed(2),(d[c.tr]/1e4).toFixed(3),(d[c.dp]/1000).toFixed(2),(d[c.dp_lo]/1000).toFixed(2),(d[c.dp_hi]/1000).toFixed(2),(d[c.lev]/10).toFixed(1)].join(',')).join('\n');
+  const b=new Blob([H+t+'\n'],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='crowded-forests-area-hexagons.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+(function(){
+  const out=document.getElementById('ar-out');if(!out)return;
+  const need=()=>{if(!HEX){out.innerHTML='<p class="dl-note">The hexagon data is still loading. Try again in a moment.</p>';return false;}return true;};
+  document.getElementById('ar-near').addEventListener('click',()=>{if(!need())return;
+    if(!navigator.geolocation){out.innerHTML='<p class="dl-note">This browser cannot share a location. Upload an area instead.</p>';return;}
+    out.innerHTML='<p class="dl-note">Finding your location in your browser...</p>';
+    navigator.geolocation.getCurrentPosition(pos=>{const [x,y]=cfProj(pos.coords.longitude,pos.coords.latitude),rad=+document.getElementById('ar-rad').value*1000;
+      const rows=HEX.rows.filter(d=>{const [cx,cy]=cfHexXY(d);return Math.hypot(cx-x,cy-y)<=rad;});
+      cfSetArea(rows,rows.length?`Within ${rad/1000} km of you`:'');if(!rows.length)out.innerHTML='<p class="dl-note">No forest hexagons within that radius of your location, or you are outside the lower 48. Try a larger radius.</p>';
+    },()=>{out.innerHTML='<p class="dl-note">Location was not shared. You can upload an area instead.</p>';},{timeout:15000,maximumAge:600000});});
+  document.getElementById('ar-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f||!need())return;
+    if(f.size>8e6){out.innerHTML='<p class="dl-note">That file is over 8 MB. Simplify the boundary and try again.</p>';return;}
+    const rd=new FileReader();rd.onload=()=>{try{
+      const g=JSON.parse(rd.result),polys=[];const add=geo=>{if(!geo)return;if(geo.type==='FeatureCollection')geo.features.forEach(x=>add(x.geometry));else if(geo.type==='Feature')add(geo.geometry);else if(geo.type==='Polygon')polys.push(geo.coordinates);else if(geo.type==='MultiPolygon')geo.coordinates.forEach(x=>polys.push(x));else if(geo.type==='GeometryCollection')geo.geometries.forEach(add);};add(g);
+      if(!polys.length)throw new Error('No polygons found. Use a GeoJSON with Polygon or MultiPolygon shapes in longitude and latitude (WGS84).');
+      const first=polys[0][0][0];if(Math.abs(first[0])>180||Math.abs(first[1])>90)throw new Error('Coordinates must be longitude and latitude (WGS84), not projected.');
+      const P=polys.map(rings=>rings.map(r=>r.map(pt=>cfProj(pt[0],pt[1]))));
+      const bb=P.map(rings=>{let a=1e15,b=1e15,c2=-1e15,d2=-1e15;rings[0].forEach(([x,y])=>{if(x<a)a=x;if(x>c2)c2=x;if(y<b)b=y;if(y>d2)d2=y;});return [a,b,c2,d2];});
+      const inside=(x,y)=>{for(let i=0;i<P.length;i++){const B=bb[i];if(x<B[0]||x>B[2]||y<B[1]||y>B[3])continue;let k=false;for(const ring of P[i]){for(let j=0,l=ring.length-1;j<ring.length;l=j++){const [xi,yi]=ring[j],[xj,yj]=ring[l];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))k=!k;}}if(k)return true;}return false;};
+      const rows=HEX.rows.filter(d=>{const [cx,cy]=cfHexXY(d);return inside(cx,cy);});
+      cfSetArea(rows,rows.length?'Your uploaded area':'');if(!rows.length)out.innerHTML='<p class="dl-note">No forest hexagon centers fall inside that area. Very small areas can fall between hexagon centers; try a larger area or the radius option.</p>';
+    }catch(err){out.innerHTML='<p class="dl-note">Could not read that file: '+CFE(err.message)+'</p>';}};rd.readAsText(f);e.target.value='';});
+  document.getElementById('ar-file-l').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('ar-file').click();}});
+  document.getElementById('ar-clear').addEventListener('click',()=>{window.CF_AREA=[];CF_AREA_LABEL='';out.innerHTML='';if(typeof draw==='function')draw();});
+  out.addEventListener('click',e=>{const t=e.target;if(t.id==='ar-csv')cfCsv();else if(t.id==='ar-print'){document.body.classList.add('print-area');const done=()=>{document.body.classList.remove('print-area');window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}else if(t.id==='ar-map'){const m=document.getElementById('map-card');if(m)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});
+})();
+// shareable link: state, scale, and view live in the address
+function cfSyncHash(){try{const h=new URLSearchParams();if(chosen)h.set('state',chosen);h.set('scale',mapScale);h.set('view',mapView);const s='#'+h.toString();if(location.hash!==s)history.replaceState(null,'',s);}catch(e){}}
+function cfApplyHash(){try{const h=new URLSearchParams(location.hash.slice(1));
+  const sc=h.get('scale'),vw=h.get('view'),st=h.get('state');
+  if(sc&&sc!==mapScale){const b=document.querySelector('#scale-seg button[data-scale="'+sc+'"]');if(b)b.click();}
+  if(vw&&vw!==mapView){const b=document.querySelector('#map-card .seg button[data-view="'+vw+'"]');if(b)b.click();}
+  if(st&&[...sel.options].some(o=>o.value===st)){sel.value=st;chosen=st;draw();}}catch(e){}}
+(function(){const o=draw;let first=true;draw=function(){o.apply(this,arguments);if(first){first=false;cfApplyHash();}cfSyncHash();};})();
+document.getElementById('scale-seg').insertAdjacentHTML('afterend','<button type="button" class="dl-x" id="copy-link" style="margin-left:.6rem">Copy link to this view</button>');
+document.getElementById('copy-link').addEventListener('click',e=>{cfSyncHash();const b=e.target,u=location.href;const ok=()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link to this view',1800);};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>{b.textContent='Copy from the address bar';});else b.textContent='Copy from the address bar';});
 dash.onData(draw);
 })();
 </script>
