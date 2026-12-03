@@ -118,6 +118,8 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 .cf #ar-file:focus-visible+*,.cf #ar-file-l:focus-visible{outline:3px solid #1a6fd4;outline-offset:2px}
 .cf .dl-thr{margin:.2rem 0 .4rem}
 @media print{body.print-area .cf>*:not(#area-card):not(.cf-disc){display:none!important}body.print-area #area-card button,body.print-area #area-card .ctl{display:none!important}body.print-area{background:#fff}}
+.cf .dl-act{margin:.8rem 0 0}
+.cf .dl-open{cursor:pointer}
 </style>
 
 <div class="brand"><img src="crsf-logo.png" width="64" height="65" alt="Center for Research on Sustainable Forests logo"><p class="eyebrow">Center for Research on Sustainable Forests, University of Maine</p></div>
@@ -161,18 +163,18 @@ const dash={data:id=>({status:'ok',data:CF_DATA[id]||[],columns:CF_COLS[id]||[],
 </div>
 <div class="card" id="area-card" style="margin-bottom:var(--cds-gap-md)">
   <h2>Your area</h2>
-  <p class="note">Summarize the 12 km hexagons in an area you choose, such as a county, national forest, or your own land. A hexagon counts if its center is inside the area. Your location and files stay in your browser and are not uploaded.</p>
+  <p class="note">Summarize the 12 km hexagons in an area you choose, such as a county, national forest, or your own land. A hexagon counts if its center is inside the area, so counties and national forests are approximate. Your location and files stay in your browser and are not uploaded.</p>
   <div class="ctl" style="flex-wrap:wrap;gap:.6rem;align-items:center">
     <button type="button" class="dl-open" id="ar-near">Forest near me</button>
     <label class="cap" for="ar-rad">Radius</label><select id="ar-rad" aria-label="Radius around your location"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select>
     <label class="dl-open" for="ar-file" tabindex="0" id="ar-file-l">Upload an area (GeoJSON)</label><input type="file" id="ar-file" accept=".geojson,.json,application/geo+json,application/json" style="position:absolute;left:-9999px">
-    <button type="button" class="dl-x" id="ar-clear">Clear</button>
+    <input id="ar-pick" list="ar-list" type="text" autocomplete="off" placeholder="Or type a county or national forest" aria-label="County or national forest" style="font:inherit;padding:.35rem .6rem;border:1px solid var(--color-border-line);border-radius:6px;min-width:15rem;background:var(--color-panel);color:var(--color-fg)"><datalist id="ar-list"></datalist><button type="button" class="dl-x" id="ar-clear">Clear</button>
   </div>
   <div id="ar-out" aria-live="polite" style="margin-top:var(--cds-gap-sm)"></div>
 </div>
 <div class="card" id="oot-card" style="margin-bottom:var(--cds-gap-md);display:none">
   <h2>Observed and predicted damage by cause, 2016 and later</h2>
-  <div class="ctl"><span class="cap">Cause</span><div class="seg" id="ag-seg" role="group" aria-label="Cause of damage"><button type="button" data-ag="Insects" aria-pressed="true">Insects</button><button type="button" data-ag="Fire" aria-pressed="false">Fire</button><button type="button" data-ag="Weather" aria-pressed="false">Weather</button></div></div>
+  <div class="ctl"><span class="cap">Cause</span><div class="seg" id="ag-seg" role="group" aria-label="Cause of damage"><button type="button" data-ag="Insects" aria-pressed="true">Insects</button><button type="button" data-ag="Diseases" aria-pressed="false">Diseases</button><button type="button" data-ag="Fire" aria-pressed="false">Fire</button><button type="button" data-ag="Weather" aria-pressed="false">Weather</button><button type="button" data-ag="Animals" aria-pressed="false">Animals</button></div></div>
   <p class="note" id="ag-note" aria-live="polite" style="margin-top:var(--cds-gap-sm)"></p>
   <p class="note" id="ag-state" style="margin:0 0 var(--cds-gap-sm);font-weight:600"></p>
   <div class="pinbox" id="ag-pin"></div>
@@ -286,7 +288,7 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
   const card=document.getElementById('oot-card');if(!card)return;
   let AG=null,cur='Insects',pinQR=null,lk=new Map(),curU=1e-3,mark=()=>{};const hov={qr:null},kk=(q,r)=>(q+1024)*4096+(r+1024);
   const maps={};const getMap=c=>maps[c]||(maps[c]=new Map(AG.rows[c].map(d=>[kk(d[0],d[1]),d])));
-  const CAUSES=['Insects','Fire','Weather'];
+  const CAUSES=['Insects','Diseases','Fire','Weather','Animals'];
   window.cfAg={
     hex:(q,r)=>{if(!AG)return null;const U=AG.unit*100,o={};CAUSES.forEach(c=>{const d=getMap(c).get(kk(q,r));o[c]=d?{obs:d[4]*U,pred:d[5]*U}:null;});return o;},
     area:rows=>{if(!AG||!HEX)return null;const cc=HEX.c,U=AG.unit*100,o={};CAUSES.forEach(k=>{const m=getMap(k);let w=0,so=0,sp=0,tot=0;rows.forEach(d=>{const f=d[cc.forest_ha];tot+=f;const a=m.get(kk(d[cc.q],d[cc.r]));if(a){w+=f;so+=f*a[4];sp+=f*a[5];}});o[k]=w>0&&w/tot>=0.25?{obs:so/w*U,pred:sp/w*U,cov:w/tot}:null;});return o;},
@@ -302,7 +304,7 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
     if(typeof HEX==='undefined'||!HEX||typeof chosen==='undefined'||!chosen){el.textContent='';return;}
     const c=HEX.c;let tot=0,cov=0,so=0,sp=0;
     HEX.rows.forEach(d=>{if(HEX.states[d[c.st]]!==chosen)return;const w=d[c.forest_ha];tot+=w;const a=lk.get(kk(d[c.q],d[c.r]));if(a){cov+=w;so+=w*a[4];sp+=w*a[5];}});
-    el.textContent=tot&&cov?`${chosen}: observed ${pc(so/cov*curU)} and predicted ${pc(sp/cov*curU)} a year, averaged over the hexagons with enough visits (${Math.round(100*cov/tot)}% of its forest). Choose another state above to compare.`:`${chosen}: too few plot visits to show ${{Insects:'insect',Fire:'fire',Weather:'weather'}[cur]} damage.`;
+    el.textContent=tot&&cov?`${chosen}: observed ${pc(so/cov*curU)} and predicted ${pc(sp/cov*curU)} a year, averaged over the hexagons with enough visits (${Math.round(100*cov/tot)}% of its forest). Choose another state above to compare.`:`${chosen}: too few plot visits to show ${{Insects:'insect',Diseases:'disease',Fire:'fire',Weather:'weather',Animals:'animal'}[cur]} damage.`;
   }
   const sn=document.getElementById('state-name');if(sn)new MutationObserver(stateLine).observe(sn,{childList:true,characterData:true,subtree:true});
   function render(){
@@ -315,7 +317,7 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
     const labs=['None seen',...COL.map((c,i)=>i===0?'under '+pc(e[0]):i===4?pc(e[3])+' or more':pc(e[i-1])+' to '+pc(e[i]))];
     const sw=(c,t)=>{const d=document.createElement('span');d.style.cssText='display:inline-flex;align-items:center;gap:.3rem';d.innerHTML='<span style="width:.9rem;height:.9rem;background:'+c+';display:inline-block;border:1px solid var(--color-border-line)"></span>'+t;return d;};
     document.getElementById('ag-legend').replaceChildren(...[ZERO,...COL].map((c,i)=>sw(c,labs[i])),sw('repeating-linear-gradient(45deg,#e4e4e4 0 3px,#b5b5b5 3px 5px)','Fewer than 20 visits within 5 rings'));
-    const nm={Insects:'insect',Fire:'fire',Weather:'weather'}[cur],lh=st.pred<st.obs?'lower':'higher';
+    const nm={Insects:'insect',Diseases:'disease',Fire:'fire',Weather:'weather',Animals:'animal'}[cur],lh=st.pred<st.obs?'lower':'higher';
     const r2=v=>v.toFixed(2),fit=st.r60<0.3?'weakly':st.r60<0.5?'moderately':'strongly';
     document.getElementById('ag-note').textContent=`The ${nm} model learned from plot visits measured through 2015 and was then tested on visits measured in 2016 and later (${st.visits.toLocaleString('en-US')} visits it could predict). Across those visits the observed yearly chance of ${nm} damage was ${pc(st.obs*100)} and the model predicted ${pc(st.pred*100)}, ${lh} than what happened. On larger 60 km cells (${st.hex60.toLocaleString('en-US')} of them), the observed and predicted patterns match ${fit} (correlation ${r2(st.r60)}, range ${r2(st.r60_lo)} to ${r2(st.r60_hi)}). Each 12 km hexagon pools visits from itself and nearby hexagons until it has at least 20, so the maps look smoother than the plot data. Faded hexagons borrow from farther away. Hover or tap a hexagon to compare it in both maps.`;
     const box=document.getElementById('ag-maps');box.replaceChildren();
@@ -389,10 +391,10 @@ fetch('dash_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.js
 const CFE=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CF_LEV={North:48.5,Central:40,Southeast:38.5,West:40.5};
 function cfCauses(data,title,note){
-  const ks=['Insects','Fire','Weather'].filter(k=>data&&data[k]);
+  const ks=['Insects','Diseases','Fire','Weather','Animals'].filter(k=>data&&data[k]);
   if(!ks.length)return '<p class="dl-note">Too few plot visits from 2016 on to show damage by cause here.</p>';
   const mx=Math.max(...ks.flatMap(k=>[data[k].obs,data[k].pred]),1e-9),w=v=>v>0?Math.max(1.5,v/mx*100):0,pc2=v=>v>=1?v.toFixed(1)+'%':v.toFixed(2)+'%';
-  const ord=[...ks].sort((x,y)=>data[y].obs-data[x].obs),top=ord[0],lw=k=>k.toLowerCase(),thr=data[top].obs>0?`<p class="dl-thr"><b>Biggest threat in 2016 and later:</b> ${lw(top)}, with an observed yearly chance of ${pc2(data[top].obs)}${ord[1]?`, ahead of ${ord.slice(1).map(k=>lw(k)+' ('+pc2(data[k].obs)+')').join(' and ')}`:''}. Ranking is by what was observed.</p>`:'';
+  const ord=[...ks].sort((x,y)=>data[y].obs-data[x].obs),top=ord[0],lw=k=>k.toLowerCase(),thr=data[top].obs>0?`<p class="dl-thr"><b>Biggest threat in 2016 and later:</b> ${lw(top)}, with an observed yearly chance of ${pc2(data[top].obs)}${ord[1]?`, ahead of ${ord.slice(1,3).map(k=>lw(k)+' ('+pc2(data[k].obs)+')').join(' and ')}`:''}. Ranking is by what was observed.</p>`:'';
   return thr+`<div class="dl-h">${title}</div>`+ks.map(k=>`<div class="dl-cause"><span class="dl-cl">${k}</span><div class="dl-bars"><div class="dl-brow"><span class="dl-bt"><span class="dl-bf obs" style="width:${w(data[k].obs)}%"></span></span><span class="dl-bv">${data[k].obs>0?pc2(data[k].obs):'none seen'}</span></div><div class="dl-brow"><span class="dl-bt"><span class="dl-bf prd" style="width:${w(data[k].pred)}%"></span></span><span class="dl-bv">${pc2(data[k].pred)}</span></div></div></div>`).join('')+`<div class="dl-leg"><span class="dl-sw obs"></span>Observed <span class="dl-sw prd"></span>Predicted</div><p class="dl-note">${note}</p>`;
 }
 function cfRange(label,val,lo,hi,fmt,zeroLine){
@@ -427,12 +429,13 @@ function cfStateHTML(name){
   const bar=(l,v,cl)=>`<div class="dl-brow big"><span class="dl-bl">${l}</span><span class="dl-bt"><span class="dl-bf ${cl}" style="width:${Math.max(1.5,v/mx*100)}%"></span></span><span class="dl-bv">${fmtP(v)}</span></div>`;
   const sig=few?'Too few plots here for a result: fewer than 100 visits were made to open or to crowded plots.':`${r.signal==='higher in crowded'?'Crowded forests here were damaged more often than open ones.':r.signal==='lower in crowded'?'Crowded forests here were damaged less often than open ones.':'The data do not show a clear difference between crowded and open forest here.'} The gap is ${sgn(r.diff_points)} percentage points, with a likely range of ${fR(r.diff_lo_points)} to ${fR(r.diff_hi_points)}. These are raw counts of plots, not adjusted for forest type, age, or location.`;
   const ag=window.cfAg?window.cfAg.state(name):null;
+  const rep=`<p class="dl-act"><button type="button" class="dl-open" data-rep="${CFE(r.state)}" data-act="csv">Download state table (CSV)</button> <button type="button" class="dl-open" data-rep="${CFE(r.state)}" data-act="print">Print state report</button></p>`;
   return `<h2 id="dlg-title" tabindex="-1">${CFE(r.state)}</h2>
   <p class="dl-sub"><span class="dl-badge">${RES[r.signal]}</span> Based on ${d3.format(',')(r.n_plots)} plots.</p>
   <div class="dl-stats"><div><b>${fmtP(r.plots_crowded_pct)}</b><span>of plot visits were crowded (past 60% full)</span></div><div><b>${r.risk_pct.toFixed(1)}%</b><span>modeled yearly chance of damage, ${rk} of ${CFR.length} states</span></div><div><b>${fmtC(r.carbon_tg)}</b><span>metric tons of carbon moved to dead trees each year</span></div><div><b style="font-size:1.1rem">${CFE(r.top_cause)}</b><span>most common cause of damage</span></div></div>
   ${few?'':`<div class="dl-h">Share of plots damaged between inventory visits</div>${bar('Open (under 35% full)',r.damage_open_pct,'opn')}${bar('Crowded (past 60% full)',r.damage_crowded_pct,'crw')}`}
   <p>${sig}</p>
-  ${cfCauses(ag,'Damage by cause, 2016 and later: observed and predicted yearly chance',ag&&Object.values(ag).some(v=>v)?'Forest-weighted average of 12 km hexagons with enough visits. Cause estimates are for forest in the state that those hexagons cover.':'')}`;
+  ${cfCauses(ag,'Damage by cause, 2016 and later: observed and predicted yearly chance',ag&&Object.values(ag).some(v=>v)?'Forest-weighted average of 12 km hexagons with enough visits. Cause estimates are for forest in the state that those hexagons cover.':'')}${rep}`;
 }
 function cfOpen(kind,a,b){
   const dlg=document.getElementById('cf-dlg');if(!dlg)return;
@@ -672,8 +675,8 @@ function cfAreaOut(){
   ${cfCauses(ag,'Damage by cause, 2016 and later: observed and predicted yearly chance','Area-weighted average of hexagons with enough plot visits. Averages of hexagon estimates are shown without combined ranges, so treat small areas as rough.')}
   <p style="margin-top:.6rem"><button type="button" class="dl-open" id="ar-csv">Download hexagon table (CSV)</button> <button type="button" class="dl-open" id="ar-print">Print or save as PDF</button> <button type="button" class="dl-x" id="ar-map">Outline on the map</button></p>`;
 }
-function cfCsv(){const c=HEX.c,H='hexagon_q,hexagon_r,state,forest_ha,percent_full,yearly_chance_damage_pct,carbon_to_dead_MgC_per_ha_yr,extra_damage_when_crowded_points,extra_damage_lo,extra_damage_hi,distance_above_leveling_point_points\n';
-  const t=window.CF_AREA.map(d=>[d[c.q],d[c.r],'"'+HEX.states[d[c.st]]+'"',d[c.forest_ha],(d[c.rd]/10).toFixed(1),(d[c.p]/1000).toFixed(2),(d[c.tr]/1e4).toFixed(3),(d[c.dp]/1000).toFixed(2),(d[c.dp_lo]/1000).toFixed(2),(d[c.dp_hi]/1000).toFixed(2),(d[c.lev]/10).toFixed(1)].join(',')).join('\n');
+function cfCsv(rows){rows=rows||window.CF_AREA;const c=HEX.c,H='hexagon_q,hexagon_r,state,forest_ha,percent_full,yearly_chance_damage_pct,carbon_to_dead_MgC_per_ha_yr,extra_damage_when_crowded_points,extra_damage_lo,extra_damage_hi,distance_above_leveling_point_points\n';
+  const t=rows.map(d=>[d[c.q],d[c.r],'"'+HEX.states[d[c.st]]+'"',d[c.forest_ha],(d[c.rd]/10).toFixed(1),(d[c.p]/1000).toFixed(2),(d[c.tr]/1e4).toFixed(3),(d[c.dp]/1000).toFixed(2),(d[c.dp_lo]/1000).toFixed(2),(d[c.dp_hi]/1000).toFixed(2),(d[c.lev]/10).toFixed(1)].join(',')).join('\n');
   const b=new Blob([H+t+'\n'],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='crowded-forests-area-hexagons.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 (function(){
   const out=document.getElementById('ar-out');if(!out)return;
@@ -701,6 +704,27 @@ function cfCsv(){const c=HEX.c,H='hexagon_q,hexagon_r,state,forest_ha,percent_fu
   document.getElementById('ar-clear').addEventListener('click',()=>{window.CF_AREA=[];CF_AREA_LABEL='';out.innerHTML='';if(typeof draw==='function')draw();});
   out.addEventListener('click',e=>{const t=e.target;if(t.id==='ar-csv')cfCsv();else if(t.id==='ar-print'){document.body.classList.add('print-area');const done=()=>{document.body.classList.remove('print-area');window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}else if(t.id==='ar-map'){const m=document.getElementById('map-card');if(m)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});
 })();
+
+// county and national forest picker, state report buttons
+function cfPrint(){document.body.classList.add('print-area');const done=()=>{document.body.classList.remove('print-area');window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}
+(function(){
+  const inp=document.getElementById('ar-pick'),dl=document.getElementById('ar-list'),out=document.getElementById('ar-out');if(!inp)return;
+  let G=null,P=null,idx=null;const key=(q,r)=>(q+1024)*4096+(r+1024);
+  const load=()=>P||(P=fetch('dash_geo_hex12.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{G=j;idx=new Map(j.rows.map(d=>[key(d[0],d[1]),d]));
+    dl.replaceChildren(...[...j.counties.map(n=>n+' (county)'),...j.forests].map(v=>{const o=document.createElement('option');o.value=v;return o;}));}).catch(()=>{P=null;}));
+  inp.addEventListener('focus',load);
+  inp.addEventListener('input',()=>{const v=inp.value.trim();if(!v||!HEX)return;load().then(()=>{if(!G)return;
+    let ci=-1,fi=-1;if(v.endsWith(' (county)'))ci=G.counties.indexOf(v.slice(0,-9));else fi=G.forests.indexOf(v);
+    if(ci<0&&fi<0)return;const c=HEX.c;
+    const rows=HEX.rows.filter(d=>{const g=idx.get(key(d[c.q],d[c.r]));return g&&(ci>=0?g[2]===ci:g[3]===fi);});
+    cfSetArea(rows,v);
+    if(!rows.length)out.innerHTML='<p class="dl-note">No forest hexagon centers fall inside that area. Very small areas can fall between hexagon centers.</p>';});});
+  document.getElementById('ar-clear').addEventListener('click',()=>{inp.value='';});
+  document.getElementById('dlg-body').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b||!HEX)return;
+    const name=b.dataset.rep,c=HEX.c,rows=HEX.rows.filter(d=>HEX.states[d[c.st]]===name);
+    if(b.dataset.act==='csv'){cfCsv(rows);return;}
+    document.getElementById('cf-dlg').close();cfSetArea(rows,name+', whole state');setTimeout(cfPrint,400);});
+})();
 // shareable link: state, scale, and view live in the address
 function cfSyncHash(){try{const h=new URLSearchParams();if(chosen)h.set('state',chosen);h.set('scale',mapScale);h.set('view',mapView);const s='#'+h.toString();if(location.hash!==s)history.replaceState(null,'',s);}catch(e){}}
 function cfApplyHash(){try{const h=new URLSearchParams(location.hash.slice(1));
@@ -724,7 +748,7 @@ dash.onData(draw);
 <p><b>Growth.</b> 85,821 unharvested plots of the US Forest Service Forest Inventory and Analysis program, measured from 1996 to 2026 (276,984 remeasurement intervals, with curves fitted to the 266,635 intervals in the central range of crowding). Yearly aboveground carbon growth is plotted against the average crowding over each interval and smoothed with penalized splines. The leveling point is the first peak of the curve for growth after deaths, with 95% intervals from resampling whole plots 200 times. Shares of plots fuller than the leveling point use each plot's latest visit and its own region's value; the 68% national figure uses the national value. The hexagon map groups plots by their public coordinates into 60 km hexagons and shows only hexagons with at least 20 plots. Crowding here is the average over the interval between visits, a slightly different measure from the damage panels, which use crowding at the first visit.</p>
 <p><b>Carbon.</b> Expected yearly transfer of aboveground live tree carbon to dead pools, built from all forested plots with their sampling weights. The national interval reflects differences among ecological sections.</p>
 <p><b>12 km hexagon maps.</b> The hexagons come from the 10 m relative density map for 2024: 20,175 hexagons with forest, each 21 km across (374 square kilometers). Each one uses the US Forest Service FIA plots inside it and, where there are fewer than five, plots from the surrounding hexagons, up to four rings out. 11,538 hexagons use only their own plots and 2,458 (6% of forest area) still have fewer than five. Density is the map value put on the plot scale with a linear calibration. Yearly chance and carbon transfer come from the annual risk and severity models applied to each hexagon. The extra damage view is the predicted yearly chance at 60% full minus 30% full, with its range from 200 draws of the model coefficients, so it is a model contrast and not the raw counts used for states. The leveling view subtracts the regional leveling point from each hexagon's mean density. Only hexagon summaries are shown.</p>
-<p><b>Observed and predicted damage by cause.</b> Insect, fire, and weather models of the yearly chance of damage were fit to plot visits whose later visit was measured through 2015 and used to predict visits measured in 2016 and later, each at its own interval. Each 12 km hexagon pools the visits in itself and in expanding rings of neighbors until it holds at least 20 (up to five rings). Observed and predicted rates for a hexagon come from the same visits and are converted to a constant yearly probability that reproduces the share damaged over the observed intervals. Agreement is scored in 60 km hexagons with at least 30 visits.</p>
+<p><b>Observed and predicted damage by cause.</b> Insect, disease, fire, weather, and animal models of the yearly chance of damage were fit to plot visits whose later visit was measured through 2015 and used to predict visits measured in 2016 and later, each at its own interval. Each 12 km hexagon pools the visits in itself and in expanding rings of neighbors until it holds at least 20 (up to five rings). Observed and predicted rates for a hexagon come from the same visits and are converted to a constant yearly probability that reproduces the share damaged over the observed intervals. Agreement is scored in 60 km hexagons with at least 30 visits, with the range from resampling those hexagons. Damage from vegetation and from other or unknown agents was too rare in the test visits to model separately and is not shown.</p>
 <p><b>Limits.</b> These are associations between crowding at one visit and damage by the next, not the effect of thinning a forest. The growth results are associations too, for plots not harvested between visits, and are not thinning guidance.</p>
 </details></div></div>
 
