@@ -56,3 +56,7 @@ The map card now opens on 12 km hexagons, with the state maps kept under the Sta
 Source job: firebreather `crowded_hex12_20261203` (builds on `rd_maps12_lu_20261115`). Draft study, not peer reviewed.
 
 Notes from review (December 3, 2026): `forest_ha` is area-weighted from the density map and can exceed the hexagon's pixel-based area in some hexagons (use `forest_ha_pixels` for a strict cap); hexagon sums differ from state-table totals (hexagons 245 vs 254.6 million hectares; carbon transfer differs by more than 15% in nine states) because the two come from different models; 2,458 hexagons have fewer than five plots; `tr` can be slightly negative in 18 hexagons (net transfer).
+
+## New and forthcoming: 10 m relative density map at 12 km (December 3, 2026)
+
+`dash_rd10m_forthcoming_hex12.json`: a standalone, not yet released, not peer reviewed view of the adopted 2024 10 m relative density map summarized in 21,222 12 km hexagons (columns `q`, `r` hexagon grid indices, `st` state index into `states`, `rd`, `lo`, `hi` in tenths of a percent full). The range is the Fay-Herriot estimate plus or minus 1.96 standard errors. It is shown in its own section and does not change any existing view or data file; its values differ from `dash_hex12` by about 2 percentage points on average (correlation 0.98). No plot coordinates, plot counts or per-hexagon direct plot estimates are included.
