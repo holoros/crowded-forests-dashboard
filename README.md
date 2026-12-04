@@ -56,3 +56,7 @@ The map card now opens on 12 km hexagons, with the state maps kept under the Sta
 Source job: firebreather `crowded_hex12_20261203` (builds on `rd_maps12_lu_20261115`). Draft study, not peer reviewed.
 
 Notes from review (December 3, 2026): `forest_ha` is area-weighted from the density map and can exceed the hexagon's pixel-based area in some hexagons (use `forest_ha_pixels` for a strict cap); hexagon sums differ from state-table totals (hexagons 245 vs 254.6 million hectares; carbon transfer differs by more than 15% in nine states) because the two come from different models; 2,458 hexagons have fewer than five plots; `tr` can be slightly negative in 18 hexagons (net transfer).
+
+## 12 km relative density layer updated to the adopted 10 m map (December 3, 2026)
+
+`dash_hex12.csv` and `dash_hex12.json`: for the 19,872 hexagons shared with the adopted 2024 10 m relative density map, `rd`, `rd_lo`, `rd_hi` and the leveling-point difference (`lev_diff`, `lev_diff_lo`, `lev_diff_hi`; `lev` columns in the JSON) now come from that map. The interval is the Fay-Herriot estimate plus or minus 1.96 standard errors. On average the new values are 0.024 relative density higher than the earlier layer (correlation 0.98 between the two). The yearly damage chance (`p`) and carbon transfer (`tr`) columns come from the damage model and were not recomputed, so the damage and carbon map views still reflect the earlier relative density input. 303 hexagons not in the adopted map keep their earlier values. No plot coordinates or plot counts are included.
